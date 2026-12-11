@@ -1,0 +1,52 @@
+{
+  "description": "Objects the core's TSan runner verifies for this package, beyond the checks shared by every adapter: [module, object file, instrumented]. \"package\" applies to this package's own suite; \"validation\" maps each of its validation or benchmark packages to its checks.",
+  "package": [
+    ["TailscaleTestSupport", "ManagedCertificateTestSupport.swift.o", true],
+    ["TailscaleTestSupport", "CertificateClock.swift.o", true],
+    ["TailscaleTestSupport", "FixtureAuthority.swift.o", true],
+    ["TailscaleGRPCTests", "LiveComposition.swift.o", true],
+    ["TailscaleGRPCTests", "ManagedCertificateAdapterTests.swift.o", true],
+    ["TailscaleGRPCTests", "ManagedGRPCAdapterProbe.swift.o", true],
+    ["TailscaleGRPC", "TailnetServerTransport.swift.o", true],
+    ["TailscaleGRPC", "ListenerChannel.swift.o", true],
+    ["TailscaleGRPC", "ListenerPublication.swift.o", true],
+    ["TailscaleGRPC", "ConnectionHandler.swift.o", true],
+    ["TailscaleGRPC", "EstablishmentCleanup.swift.o", true],
+    ["TailscaleGRPC", "TLSFlushBoundary.swift.o", true],
+    ["TailscaleGRPC", "TLSApplicationProtocol.swift.o", true],
+    ["TailscaleGRPC", "TLSRequestScheme.swift.o", true],
+    ["TailscaleGRPCTests", "Echo.grpc.swift.o", true],
+    ["TailscaleGRPCTests", "GeneratedAPITests.swift.o", true],
+    ["TailscaleGRPCTests", "GRPCBoundaryTests.swift.o", true],
+    ["TailscaleGRPCTests", "OwnershipTests.swift.o", true],
+    ["TailscaleGRPCTests", "TLSTests.swift.o", true],
+    ["GRPCNIOTransportCore", "WrappedChannel.swift.o", true],
+    ["TailscaleGRPC", "TailscaleNode+GRPC.swift.o", true],
+    ["TailscaleGRPCTests", "RPCTests.swift.o", true],
+    ["GRPCCore", "GRPCClient.swift.o", true],
+    ["GRPCNIOTransportCore", "CustomTransport.swift.o", true]
+  ],
+  "validation": {
+    "Validation/AdapterValidation": [
+      ["Netstack", "TCPStreamReceiver.swift.o", true],
+      ["Netstack", "UserspaceStack+TCP.swift.o", true],
+      ["Tailscale", "TCPStream+NIO.swift.o", true],
+      ["Tailscale", "SocketByteBuffer.swift.o", true],
+      ["Tailscale", "TCPStream.swift.o", true],
+      ["Tailscale", "TCPStreamReceiver.swift.o", true],
+      ["Tailscale", "NodePacketIO.swift.o", true],
+      ["TailscaleNIO", "TCPChannelBridge.swift.o", true],
+      ["TailscaleNIO", "StreamChannel.swift.o", true],
+      ["TailscaleNIO", "StreamChannel+Options.swift.o", true],
+      ["TailscaleNIO", "StreamChannel+Read.swift.o", true],
+      ["TailscaleNIO", "StreamChannel+Write.swift.o", true],
+      ["TailscaleNIO", "StreamChannel+Executor.swift.o", true],
+      ["TailscaleNIO", "Channel+WriteCompletion.swift.o", true],
+      ["JSONSupport", "CheckedJSONInteger.swift.o", true],
+      ["SerializationMacros", "JSONSerializableMacro.swift.o", true],
+      ["NIOCore", "AsyncAwaitSupport.swift.o", true],
+      ["GRPCNIOTransportCore", "WrappedChannel.swift.o", true],
+      ["FrameworkBoundaryTests", "GRPCBoundaryTests.swift.o", true]
+    ]
+  }
+}
