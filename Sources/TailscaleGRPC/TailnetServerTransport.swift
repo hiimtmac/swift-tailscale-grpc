@@ -33,6 +33,9 @@ public final class TailnetServerTransport: ServerTransport, Sendable {
 		var shuttingDown = false
 		var context = GRPCServerContext()
 		var provider: Provider?
+		/// Finished by a graceful shutdown that arrives before the provider
+		/// exists, while startup waits for a certificate or the first network map.
+		var startupInterrupted: AsyncStream<Void>.Continuation?
 	}
 
 	public init(
@@ -58,16 +61,23 @@ public final class TailnetServerTransport: ServerTransport, Sendable {
 		self.onListening = onListening
 	}
 
+	/// Whether `listen` is waiting for startup, before the provider exists; for tests.
+	var startupPending: Bool { state.withLock { $0.startupInterrupted != nil && $0.provider == nil } }
+
 	public func configure(context: GRPCServerContext) {
 		state.withLock { $0.context = context }
 	}
 
+	/// Before the transport is listening, this ends its startup: gRPC Swift
+	/// leaves graceful shutdown to the transport and does not cancel `listen`.
+	/// Afterwards the provider drains active RPCs.
 	public func beginGracefulShutdown() {
-		let provider = state.withLock {
+		let (provider, startup) = state.withLock {
 			$0.shuttingDown = true
-			return $0.provider
+			return ($0.provider, $0.provider == nil ? $0.startupInterrupted : nil)
 		}
 		provider?.beginGracefulShutdown()
+		startup?.finish()
 	}
 
 	public func listen(
@@ -81,12 +91,46 @@ public final class TailnetServerTransport: ServerTransport, Sendable {
 		guard canStart else {
 			throw RPCError(code: .failedPrecondition, message: "Server transport has stopped or was already started")
 		}
+		let (interruption, interrupt) = AsyncStream<Void>.makeStream()
+		let shutdownBeforeStartup = state.withLock {
+			$0.startupInterrupted = interrupt
+			return $0.shuttingDown
+		}
+		if shutdownBeforeStartup { interrupt.finish() }
 		defer {
+			interrupt.finish()
 			state.withLock {
 				$0.provider = nil
 				$0.shuttingDown = true
+				$0.startupInterrupted = nil
 			}
 		}
+		// Race startup against a graceful shutdown that arrives before the
+		// provider exists; the interruption cancels and joins only that work.
+		try await withThrowingTaskGroup(of: Bool.self) { group in
+			defer { group.cancelAll() }
+			group.addTask { [self] in
+				try await serve(streamHandler: streamHandler)
+				return false
+			}
+			group.addTask {
+				for await _ in interruption {}
+				return true
+			}
+			let interrupted = try await group.next()!
+			group.cancelAll()
+			guard interrupted else { return }
+			do {
+				while try await group.next() != nil {}
+			} catch {
+				// The cancelled startup's error; shutdown ends `listen` normally.
+			}
+		}
+	}
+
+	private func serve(
+		streamHandler: @escaping @concurrent @Sendable (RPCStream<Inbound, Outbound>, ServerContext) async -> Void
+	) async throws(any Error) {
 		// As every server adapter does: listen only once the first certificate exists.
 		try await transportSecurity.managedCertificate?.ready()
 		try await node.withTCPListener(at: endpoint) { listener in

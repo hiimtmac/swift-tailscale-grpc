@@ -54,6 +54,7 @@ let package = Package(
 		.package(url: "https://github.com/apple/swift-nio.git", from: "2.106.0"),
 		.package(url: "https://github.com/apple/swift-nio-http2.git", from: "1.46.0"),
 		.package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.6"),
+		.package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.10.0"),
 	],
 	targets: [
 		.target(
@@ -84,9 +85,15 @@ let package = Package(
 				.product(name: "Tailscale", package: "swift-tailscale"),
 				.product(name: "TailscaleHTTPS", package: "swift-tailscale"),
 				.product(name: "TailscaleNIO", package: "swift-tailscale"),
-				.product(name: "TailscaleProxy", package: "swift-tailscale"),
 				.product(name: "TailscaleServiceLifecycle", package: "swift-tailscale-service-lifecycle"),
 				.product(name: "_TailscaleTestSupport", package: "swift-tailscale"),
+				.product(name: "GRPCCore", package: "grpc-swift-2"),
+				.product(name: "GRPCNIOTransportHTTP2Posix", package: "grpc-swift-nio-transport"),
+				.product(name: "NIOCore", package: "swift-nio"),
+				.product(name: "NIOHPACK", package: "swift-nio-http2"),
+				.product(name: "NIOHTTP2", package: "swift-nio-http2"),
+				.product(name: "NIOSSL", package: "swift-nio-ssl"),
+				.product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
 			],
 			swiftSettings: languageSettings
 		),

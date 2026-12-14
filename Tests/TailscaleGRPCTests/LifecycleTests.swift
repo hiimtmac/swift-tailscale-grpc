@@ -5,9 +5,10 @@ import GRPCCore
 import GRPCNIOTransportHTTP2Posix
 import NIOCore
 import NIOEmbedded
+import NIOPosix
 import Synchronization
 import Tailscale
-import TailscaleGRPC
+@testable import TailscaleGRPC
 import TailscaleNIO
 import Testing
 
@@ -58,6 +59,35 @@ struct LifecycleTests {
 				#expect(count == 9)
 			}
 		}
+	}
+
+	@Test("Graceful shutdown while startup waits for the first network map ends serve without listening")
+	func shutdownDuringStartup() async throws(any Error) {
+		let loops = MultiThreadedEventLoopGroup(numberOfThreads: 1)
+		do {
+			// A node that never runs holds back its first network map.
+			let node = try TailscaleNode()
+			let listening = Mutex(false)
+			let transport = TailnetServerTransport(
+				node: node,
+				at: SocketEndpoint(address: try IPAddress("100.64.0.1"), port: 8098),
+				on: loops,
+				onListening: { _ in listening.withLock { $0 = true } }
+			)
+			let server = GRPCServer(transport: transport, services: [])
+			try await withThrowingTaskGroup(of: Void.self) { group in
+				group.addTask { try await server.serve() }
+				while !transport.startupPending { try await Task.sleep(for: .milliseconds(1)) }
+				// Not cancelling the server task: graceful shutdown alone must end startup.
+				server.beginGracefulShutdown()
+				try await group.waitForAll()
+			}
+			#expect(!listening.withLock { $0 })
+		} catch {
+			try? await loops.shutdownGracefully()
+			throw error
+		}
+		try await loops.shutdownGracefully()
 	}
 
 	@Test(
