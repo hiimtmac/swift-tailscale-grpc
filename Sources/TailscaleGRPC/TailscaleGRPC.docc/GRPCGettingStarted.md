@@ -39,6 +39,8 @@ func echo(request: Echo_EchoRequest, context: ServerContext) async throws -> Ech
 
 Graceful shutdown uses the provider's `GOAWAY` and RPC draining. Cancelling `serve()` aborts and joins the transport's connections.
 
+The drain has no deadline of its own. The transport turns off the provider's connection idle, age and grace timers, so a long-running or streaming RPC keeps `serve()` running after `beginGracefulShutdown()` until the RPC ends, even when it occupies every connection worker. The host chooses the bound by cancelling `serve()`: in a Service Lifecycle `ServiceGroup`, set `ServiceGroupConfiguration.maximumGracefulShutdownDuration`, which cancels the services still running when it expires.
+
 ## Call
 
 `TailscaleNode.withGRPCClient(to:port:on:…)` opens one connection and lends a normal `GRPCClient<HTTP2ClientTransport.WrappedChannel>` to its closure. Construct the generated client inside the scope:
