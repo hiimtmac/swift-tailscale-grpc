@@ -29,8 +29,8 @@ let package = Package(
 	dependencies: [
 		.sibling("swift-tailscale"),
 		.package(url: "https://github.com/grpc/grpc-swift-2.git", exact: "2.4.4"),
-		.package(url: "https://github.com/grpc/grpc-swift-nio-transport.git", exact: "2.13.1"),
-		.package(url: "https://github.com/apple/swift-nio.git", exact: "2.106.0"),
+		.package(url: "https://github.com/grpc/grpc-swift-nio-transport.git", exact: "2.13.3"),
+		.package(url: "https://github.com/apple/swift-nio.git", exact: "2.106.1"),
 	],
 	targets: [
 		.testTarget(

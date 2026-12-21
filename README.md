@@ -1,5 +1,8 @@
 # swift-tailscale-grpc
 
+[![Swift version compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhiimtmac%2Fswift-tailscale-grpc%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/hiimtmac/swift-tailscale-grpc)
+[![Platform compatibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhiimtmac%2Fswift-tailscale-grpc%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/hiimtmac/swift-tailscale-grpc)
+
 Run generated gRPC Swift 2 clients and servers over tailnet TCP. [Getting started](Sources/TailscaleGRPC/TailscaleGRPC.docc/GRPCGettingStarted.md).
 
 ## At a glance
